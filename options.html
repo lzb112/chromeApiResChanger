@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HTTP 请求/响应修改器 - 规则配置</title>
+  <link rel="stylesheet" href="styles/options.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>HTTP 请求/响应修改器</h1>
+      <p class="subtitle">配置 URL 拦截规则和 BODY 修改规则</p>
+    </header>
+
+    <div class="toolbar">
+      <button id="addRuleBtn" class="btn btn-primary">
+        <span class="icon">+</span> 添加规则
+      </button>
+      <button id="importBtn" class="btn btn-secondary">
+        <span class="icon">↓</span> 导入规则
+      </button>
+      <button id="exportBtn" class="btn btn-secondary">
+        <span class="icon">↑</span> 导出规则
+      </button>
+      <label class="toggle-all">
+        <input type="checkbox" id="enableAllToggle">
+        <span>启用所有规则</span>
+      </label>
+    </div>
+
+    <div id="rulesContainer" class="rules-container">
+      <!-- 规则列表将动态插入这里 -->
+    </div>
+
+    <div id="emptyState" class="empty-state">
+      <div class="empty-icon">📋</div>
+      <p>暂无规则，点击上方"添加规则"按钮创建</p>
+    </div>
+  </div>
+
+  <!-- 规则编辑模态框 -->
+  <div id="ruleModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="modalTitle">添加规则</h2>
+        <button class="close-btn">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="ruleForm">
+          <input type="hidden" id="ruleId">
+
+          <div class="form-section">
+            <h3>基本信息</h3>
+            <div class="form-group">
+              <label for="ruleName">规则名称 *</label>
+              <input type="text" id="ruleName" required placeholder="例如：修改用户API响应">
+            </div>
+            <div class="form-group">
+              <label for="urlPattern">URL 匹配模式 (子串) *</label>
+              <input type="text" id="urlPattern" required placeholder="例如：api.example.com/users">
+              <span class="help-text">如果 URL 包含此字符串，则触发规则。如：api.example.com/users/getUserInfo</span>
+            </div>
+            <div class="form-group">
+              <label for="ruleDescription">规则描述</label>
+              <textarea id="ruleDescription" rows="2" placeholder="描述这条规则的作用（可选）"></textarea>
+            </div>
+          </div>
+
+          <!-- 请求修改配置 -->
+          <div class="form-section">
+            <div class="section-header">
+              <h3>请求修改 (Request)</h3>
+              <label class="switch">
+                <input type="checkbox" id="requestModifierEnabled">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div id="requestModifierPanel" class="modifier-panel">
+              <div class="form-group">
+                <label for="requestModifierType">修改方式</label>
+                <select id="requestModifierType">
+                  <option value="replace">完全替换</option>
+                  <option value="regex">正则替换</option>
+                  <option value="json">JSON 修改</option>
+                </select>
+              </div>
+
+              <div id="requestReplacePanel" class="modifier-type-panel">
+                <div class="form-group">
+                  <label for="requestReplaceContent">替换内容</label>
+                  <textarea id="requestReplaceContent" rows="4" placeholder="新的请求体内容"></textarea>
+                </div>
+              </div>
+
+              <div id="requestRegexPanel" class="modifier-type-panel hidden">
+                <div class="form-group">
+                  <label for="requestSearchPattern">搜索模式 (正则)</label>
+                  <input type="text" id="requestSearchPattern" placeholder="例如：\"name\":\"[^\"]+\">">
+                </div>
+                <div class="form-group">
+                  <label for="requestReplacePattern">替换为</label>
+                  <input type="text" id="requestReplacePattern" placeholder="例如：\"name\":\"新名称\">">
+                </div>
+              </div>
+
+              <div id="requestJsonPanel" class="modifier-type-panel hidden">
+                <div class="form-group">
+                  <label for="requestJsonPath">JSON 路径</label>
+                  <input type="text" id="requestJsonPath" placeholder="例如：user.name 或 items[0].value">
+                </div>
+                <div class="form-group">
+                  <label for="requestJsonValue">新值 (JSON 格式)</label>
+                  <textarea id="requestJsonValue" rows="2" placeholder="例如：&quot;新值&quot; 或 123 或 {&quot;key&quot;:&quot;value&quot;}"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 响应修改配置 -->
+          <div class="form-section">
+            <div class="section-header">
+              <h3>响应修改 (Response)</h3>
+              <label class="switch">
+                <input type="checkbox" id="responseModifierEnabled">
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <div id="responseModifierPanel" class="modifier-panel">
+              <div class="form-group">
+                <label for="responseModifierType">修改方式</label>
+                <select id="responseModifierType">
+                  <option value="replace">完全替换</option>
+                  <option value="regex">正则替换</option>
+                  <option value="json">JSON 修改</option>
+                </select>
+              </div>
+
+              <div id="responseReplacePanel" class="modifier-type-panel">
+                <div class="form-group">
+                  <label for="responseReplaceContent">替换内容</label>
+                  <textarea id="responseReplaceContent" rows="4" placeholder="新的响应体内容"></textarea>
+                </div>
+              </div>
+
+              <div id="responseRegexPanel" class="modifier-type-panel hidden">
+                <div class="form-group">
+                  <label for="responseSearchPattern">搜索模式 (正则)</label>
+                  <input type="text" id="responseSearchPattern" placeholder="例如：\"status\":\"[^\"]+\">">
+                </div>
+                <div class="form-group">
+                  <label for="responseReplacePattern">替换为</label>
+                  <input type="text" id="responseReplacePattern" placeholder="例如：\"status\":\"success\">">
+                </div>
+              </div>
+
+              <div id="responseJsonPanel" class="modifier-type-panel hidden">
+                <div class="form-group">
+                  <label for="responseJsonPath">JSON 路径</label>
+                  <input type="text" id="responseJsonPath" placeholder="例如：data.status 或 result.items[0]">
+                </div>
+                <div class="form-group">
+                  <label for="responseJsonValue">新值 (JSON 格式)</label>
+                  <textarea id="responseJsonValue" rows="2" placeholder="例如：&quot;success&quot; 或 200 或 {&quot;code&quot;:0}"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="cancelBtn">取消</button>
+        <button type="button" class="btn btn-primary" id="saveBtn">保存规则</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 导入模态框 -->
+  <div id="importModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>导入规则</h2>
+        <button class="close-btn" onclick="closeImportModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>规则 JSON</label>
+          <textarea id="importJson" rows="10" placeholder="粘贴之前导出的规则 JSON"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeImportModal()">取消</button>
+        <button type="button" class="btn btn-primary" id="confirmImportBtn">导入</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 导出模态框 -->
+  <div id="exportModal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>导出规则</h2>
+        <button class="close-btn" onclick="closeExportModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>规则 JSON</label>
+          <textarea id="exportJson" rows="10" readonly></textarea>
+        </div>
+        <button type="button" class="btn btn-secondary" id="copyBtn">复制到剪贴板</button>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" onclick="closeExportModal()">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="scripts/options.js" type="module"></script>
+</body>
+</html>
