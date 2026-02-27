@@ -73,7 +73,7 @@ async function handleMessage(message, sender, sendResponse) {
         break;
 
       case 'SET_ENABLED':
-        await chrome.storage.local.set({ enabled: message.enabled });
+        await chrome.storage.local.set({ enabled: message.data?.enabled });
         await updateInterceptors();
         sendResponse({ success: true });
         break;
